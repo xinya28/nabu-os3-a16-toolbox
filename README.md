@@ -37,6 +37,27 @@ WebUI 采用 Miuix 风格，按功能分区：
 侧键需要两个外部前提，缺一不可：内核带侧键固件补丁（见 [nabu-os3-a16](https://github.com/xinya28/nabu-os3-a16) 的 `v1.2.0` 内核或 `pen/` 目录的补丁脚本），
 且「完美横屏应用计划」模块里的**（水龙）第三方触控笔管理和二代笔驱动**开关已打开。
 
+## 耗电采集（可选）
+
+模块自带三个采集脚本，用于长期记录待机耗电，默认**关闭**。启用方式是在设备上创建开关文件：
+
+```sh
+adb shell su -c 'mkdir -p /data/adb/nabu_toolbox && touch /data/adb/nabu_toolbox/powerwatch.on'
+```
+
+之后重启（或等 `service.sh` 下一轮监督）即会启动三个进程，掉线会被自动拉回：
+
+| 进程 | 记录内容 | 间隔 |
+|---|---|---|
+| `powerwatch.sh` | 电池状态/电量/电荷计数/电流/电压/温度、挂起成功与失败次数、失败设备、autosleep、屏幕状态 | 120 s |
+| `powerwatch-irq.sh` | `/proc/interrupts` 完整快照 | 600 s |
+| `powerwatch-wl.sh` | 活跃 wakelock、`mWakefulness`、最近的 suspend/resume/wakeup 内核事件 | 900 s |
+
+日志写在 `/data/local/tmp/powerwatch*.log`。停止采集：`touch /data/local/tmp/powerwatch.stop`（脚本自行退出，且监督循环不会再拉起）；
+想恢复采集就删掉该文件。关闭开机自启则删除 `powerwatch.on`。
+
+设备进入休眠时 shell 的 `sleep` 会一并暂停，因此休眠期间不会严格按间隔落点；`charge_counter` 是累计量，用两个采样点的差值仍可算出平均电流。
+
 ## 配置
 
 WebUI 保存时整份重写 `/data/adb/nabu_toolbox/config.conf`，随后立即调用模块内的 `apply.sh`，所以除电池容量修正外都不需要重启。

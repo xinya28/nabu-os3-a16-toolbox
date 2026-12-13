@@ -1,5 +1,13 @@
 # 更新记录
 
+## v1.0.6
+
+- 新增可选的开机自动耗电采集：存在 `/data/adb/nabu_toolbox/powerwatch.on` 时，`service.sh` 会拉起
+  `powerwatch` / `powerwatch-irq` / `powerwatch-wl` 三个采集进程（分别记录电池明细、中断快照、
+  wakelock 与挂起事件），并在监督循环里用 pidfile 判活自动重启。
+- 采集是 opt-in：没有该开关文件时完全不启动，不影响其他使用者。
+- 日志仍在 `/data/local/tmp/powerwatch*.log`；创建 `/data/local/tmp/powerwatch.stop` 可让采集自行退出。
+
 ## v1.0.5
 
 - 修复系统返回键直接退出 WebUI：每次切页写入一条 history 记录并监听 `popstate`，现在会先回到上一级页面。

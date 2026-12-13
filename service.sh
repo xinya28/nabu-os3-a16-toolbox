@@ -24,6 +24,11 @@ sleep 5
 echo "$(date '+%F %T') service.sh start" >> "$LOG"
 sh "$MODDIR/apply.sh"
 
+# 耗电采集（opt-in）：存在 powerwatch.on 时才开机自动拉起，默认不影响其他用户
+if [ -f "$CONF_DIR/powerwatch.on" ]; then
+	sh "$MODDIR/powerwatch-start.sh" "$MODDIR" >> "$LOG" 2>&1
+fi
+
 last=$(stat -c %Y "$CONF" 2>/dev/null)
 
 while true; do
@@ -61,5 +66,16 @@ while true; do
 		if [ ! -f "$pidf" ] || ! kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; then
 			sh "$MODDIR/apply.sh" >/dev/null 2>&1
 		fi
+	fi
+
+	# 采集进程掉线就重启（同样用 pidfile 判活）
+	if [ -f "$CONF_DIR/powerwatch.on" ]; then
+		for s in powerwatch powerwatch-irq powerwatch-wl; do
+			pidf=/data/local/tmp/$s.pid
+			if [ ! -f "$pidf" ] || ! kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; then
+				sh "$MODDIR/powerwatch-start.sh" "$MODDIR" >> "$LOG" 2>&1
+				break
+			fi
+		done
 	fi
 done
