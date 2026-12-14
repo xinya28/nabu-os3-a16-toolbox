@@ -5,7 +5,7 @@ LOG=/data/local/tmp/powerwatch-alarm.log
 STOP=/data/local/tmp/powerwatch.stop
 while [ ! -f "$STOP" ]; do
 	echo "# ALARM SNAP $(date +%s)" >> "$LOG"
-	dumpsys alarm 2>/dev/null | sed -n '/Top Alarms:/,/^$/p' >> "$LOG"
+	dumpsys alarm 2>/dev/null | awk '/Top Alarms:/{f=1} f && /Alarm Stats:/{exit} f{print}' >> "$LOG"
 	sleep 300
 done
 echo "# ALARM_STOP $(date +%s)" >> "$LOG"
