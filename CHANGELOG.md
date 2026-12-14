@@ -1,5 +1,11 @@
 # 更新记录
 
+## v1.0.7
+
+- 耗电采集新增第四个采集器 powerwatch-alarm.sh：每 300 秒把 `dumpsys alarm` 的 Top Alarms 摘要写入
+  `/data/local/tmp/powerwatch-alarm.log`，用于事后做差值得知哪些闹钟在唤醒设备。
+- 它和另外三个采集器一样由 `powerwatch.on` 开关控制、开机自启、掉线自愈。
+
 ## v1.0.6
 
 - 新增可选的开机自动耗电采集：存在 `/data/adb/nabu_toolbox/powerwatch.on` 时，`service.sh` 会拉起

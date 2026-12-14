@@ -39,19 +39,20 @@ WebUI 采用 Miuix 风格，按功能分区：
 
 ## 耗电采集（可选）
 
-模块自带三个采集脚本，用于长期记录待机耗电，默认**关闭**。启用方式是在设备上创建开关文件：
+模块自带四个采集脚本，用于长期记录待机耗电，默认**关闭**。启用方式是在设备上创建开关文件：
 
 ```sh
 adb shell su -c 'mkdir -p /data/adb/nabu_toolbox && touch /data/adb/nabu_toolbox/powerwatch.on'
 ```
 
-之后重启（或等 `service.sh` 下一轮监督）即会启动三个进程，掉线会被自动拉回：
+之后重启（或等 `service.sh` 下一轮监督）即会启动四个进程，掉线会被自动拉回：
 
 | 进程 | 记录内容 | 间隔 |
 |---|---|---|
 | `powerwatch.sh` | 电池状态/电量/电荷计数/电流/电压/温度、挂起成功与失败次数、失败设备、autosleep、屏幕状态 | 120 s |
 | `powerwatch-irq.sh` | `/proc/interrupts` 完整快照 | 600 s |
 | `powerwatch-wl.sh` | 活跃 wakelock、`mWakefulness`、最近的 suspend/resume/wakeup 内核事件 | 900 s |
+| `powerwatch-alarm.sh` | `dumpsys alarm` 的 Top Alarms 摘要（各闹钟的累计触发与唤醒次数，可做差值） | 300 s |
 
 日志写在 `/data/local/tmp/powerwatch*.log`。停止采集：`touch /data/local/tmp/powerwatch.stop`（脚本自行退出，且监督循环不会再拉起）；
 想恢复采集就删掉该文件。关闭开机自启则删除 `powerwatch.on`。

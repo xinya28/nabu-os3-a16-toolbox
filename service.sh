@@ -70,7 +70,7 @@ while true; do
 
 	# 采集进程掉线就重启（同样用 pidfile 判活）
 	if [ -f "$CONF_DIR/powerwatch.on" ]; then
-		for s in powerwatch powerwatch-irq powerwatch-wl; do
+		for s in powerwatch powerwatch-irq powerwatch-wl powerwatch-alarm; do
 			pidf=/data/local/tmp/$s.pid
 			if [ ! -f "$pidf" ] || ! kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; then
 				sh "$MODDIR/powerwatch-start.sh" "$MODDIR" >> "$LOG" 2>&1

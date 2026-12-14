@@ -9,7 +9,7 @@ if [ -f "$STOP" ]; then
 	exit 0
 fi
 
-for s in powerwatch powerwatch-irq powerwatch-wl; do
+for s in powerwatch powerwatch-irq powerwatch-wl powerwatch-alarm; do
 	pidf=/data/local/tmp/$s.pid
 	if [ -f "$pidf" ] && kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; then
 		echo "powerwatch: $s already running"
