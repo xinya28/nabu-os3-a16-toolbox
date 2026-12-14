@@ -27,7 +27,7 @@ jobs:
       - name: 校验脚本语法
         run: |
           set -e
-          for f in service.sh apply.sh adb_keep.sh post-fs-data.sh customize.sh uninstall.sh; do
+          for f in service.sh apply.sh adb_keep.sh post-fs-data.sh customize.sh uninstall.sh powerwatch.sh powerwatch-irq.sh powerwatch-wl.sh powerwatch-alarm.sh powerwatch-start.sh; do
             sh -n "$f"
             echo "ok $f"
           done
@@ -96,6 +96,7 @@ jobs:
           NAME=nabu_toolbox-$(grep '^version=' module.prop | cut -d= -f2 | sed 's/^v//').zip
           mkdir -p out/zip
           cp -r module.prop customize.sh post-fs-data.sh service.sh apply.sh adb_keep.sh uninstall.sh \
+                powerwatch.sh powerwatch-irq.sh powerwatch-wl.sh powerwatch-alarm.sh powerwatch-start.sh \
                 etc bin overlay webroot skip_mount README.md LICENSE THIRD_PARTY_NOTICES.md out/zip/
           chmod 755 out/zip/*.sh out/zip/bin/penbtnd
           chmod 644 out/zip/module.prop out/zip/etc/config.conf \
