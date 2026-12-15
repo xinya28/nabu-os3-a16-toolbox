@@ -29,6 +29,12 @@ if [ -f "$CONF_DIR/powerwatch.on" ]; then
 	sh "$MODDIR/powerwatch-start.sh" "$MODDIR" >> "$LOG" 2>&1
 fi
 
+# 休眠关 Wi-Fi（opt-in）：存在 wifi_sleep.on 时才启用
+if [ -f "$CONF_DIR/wifi_sleep.on" ]; then
+	setsid sh "$MODDIR/wifi_sleep.sh" >/dev/null 2>&1 &
+	echo $! > /data/local/tmp/wifi_sleep.pid
+fi
+
 last=$(stat -c %Y "$CONF" 2>/dev/null)
 
 while true; do
@@ -77,5 +83,14 @@ while true; do
 				break
 			fi
 		done
+	fi
+
+	# 休眠关 Wi-Fi 守护掉线就重启
+	if [ -f "$CONF_DIR/wifi_sleep.on" ]; then
+		pidf=/data/local/tmp/wifi_sleep.pid
+		if [ ! -f "$pidf" ] || ! kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; then
+			setsid sh "$MODDIR/wifi_sleep.sh" >/dev/null 2>&1 &
+			echo $! > "$pidf"
+		fi
 	fi
 done

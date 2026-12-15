@@ -1,5 +1,11 @@
 # 更新记录
 
+## v1.0.8
+
+- 新增可选的「休眠关 Wi-Fi」：存在 `/data/adb/nabu_toolbox/wifi_sleep.on` 时，`service.sh` 启动
+  `wifi_sleep.sh` 守护进程（掉线由监督循环自愈）。息屏且未在充电时关闭 Wi-Fi，亮屏后恢复；充电期间息屏不处理。
+  日志写入 `/data/local/tmp/wifi_sleep.log`。
+
 ## v1.0.7
 
 - 耗电采集新增第四个采集器 powerwatch-alarm.sh：每 300 秒把 `dumpsys alarm` 的 Top Alarms 摘要写入

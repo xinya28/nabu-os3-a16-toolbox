@@ -59,6 +59,23 @@ adb shell su -c 'mkdir -p /data/adb/nabu_toolbox && touch /data/adb/nabu_toolbox
 
 设备进入休眠时 shell 的 `sleep` 会一并暂停，因此休眠期间不会严格按间隔落点；`charge_counter` 是累计量，用两个采样点的差值仍可算出平均电流。
 
+## 休眠关 Wi-Fi（可选）
+
+默认**关闭**。在设备上创建开关文件后启用：
+
+```sh
+adb shell su -c 'touch /data/adb/nabu_toolbox/wifi_sleep.on'
+```
+
+之后重启（或手动拉起一次 `service.sh`）即生效；守护进程 `wifi_sleep.sh` 掉线会被监督循环重新拉起。它跟随系统的 `screen_toggled` 事件：
+
+- **息屏且未在充电**：关闭 Wi‑Fi（`cmd wifi set-wifi-enabled disabled`），休眠期间不再有 DHCP 续租、Wi‑Fi 中断等唤醒；
+- **亮屏**：如果 Wi‑Fi 是被它关掉的，则重新启用；
+- **充电（含已充满）时息屏**：保持 Wi‑Fi 连接，不做处理。
+
+日志写在 `/data/local/tmp/wifi_sleep.log`。关闭自启：删除 `wifi_sleep.on`（已在运行的守护进程重启后消失）。
+
+注意：Wi‑Fi 关闭期间收不到任何网络消息，包括即时通讯推送。
 ## 配置
 
 WebUI 保存时整份重写 `/data/adb/nabu_toolbox/config.conf`，随后立即调用模块内的 `apply.sh`，所以除电池容量修正外都不需要重启。
